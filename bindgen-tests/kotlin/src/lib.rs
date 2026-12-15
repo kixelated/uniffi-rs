@@ -46,6 +46,24 @@ mod test {
     #[test]
     fn test_interfaces() {
         run_tests(test_dir(), "tests/interfaces.kts");
+
+        // A GC race is unreliable to reproduce. Check the JVM actually sees a volatile
+        // use of the receiver after the native clone, even on pre-28 Android.
+        let output = Command::new("javap")
+            .args(["-p", "-c", "-classpath"])
+            .arg(test_dir().join("uniffi_bindgen_tests.jar"))
+            .arg("uniffi.uniffi_bindgen_tests.TestInterface")
+            .output()
+            .unwrap();
+        assert!(output.status.success());
+        let class = String::from_utf8(output.stdout).unwrap();
+        assert!(class.contains("private volatile boolean uniffiReachabilityFence;"));
+        let clone = class.split_once("long uniffiCloneHandle();").unwrap().1;
+        let method = clone.split_once("lreturn").unwrap().0;
+        let after_call = method.split_once("_clone_testinterface:").unwrap().1;
+        assert!(after_call.lines().any(|line| {
+            line.contains("putfield") && line.contains("uniffiReachabilityFence:Z")
+        }));
     }
 
     #[test]

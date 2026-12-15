@@ -2,7 +2,7 @@ import uniffi.uniffi_bindgen_tests.*
 
 val testInterface = TestInterface(20u)
 assert(testInterface.getValue() == 20u)
-assert(cloneInterface(testInterface).getValue() == 20u)
+assert(cloneInterface(TestInterface(20u)).getValue() == 20u)
 
 // Test optional interfaces
 assert(roundtripOptionalInterface(null) == null)
@@ -26,10 +26,11 @@ fun assertDestroyedArgumentRefused(call: (TestInterface) -> Unit) {
 assertDestroyedArgumentRefused { TestInterface.fromInterface(it) }
 assertDestroyedArgumentRefused { testInterface.cloneOther(it) }
 assertDestroyedArgumentRefused { cloneInterface(it) }
+assertDestroyedArgumentRefused { roundtripOptionalInterface(it) }
+assertDestroyedArgumentRefused { swapTestInterfaces(TwoTestInterfaces(it, testInterface)) }
 
 // Test records that store interfaces
-val two = TwoTestInterfaces(first=TestInterface(1u), second=TestInterface(2u))
-val swapped = swapTestInterfaces(two)
+val swapped = swapTestInterfaces(TwoTestInterfaces(TestInterface(1u), TestInterface(2u)))
 assert(swapped.first.getValue() == 2u)
 assert(swapped.second.getValue() == 1u)
 
