@@ -153,6 +153,12 @@ open class {{ impl_class_name }}: Disposable, AutoCloseable, {{ interface_name }
     private val wasDestroyed = AtomicBoolean(false)
     private val callCounter = AtomicLong(1)
 
+    // The call counter guards explicit close, but the cleaner tracks this wrapper.
+    // Android API 26–27 lacks Reference.reachabilityFence. Use a volatile access
+    // on the wrapper itself after the native clone, even if the call throws.
+    @Volatile
+    private var uniffiReachabilityFence = false
+
     /**
      * Whether the current object has been destroyed and its reference is gone in the Rust side.
      */
@@ -219,7 +225,11 @@ open class {{ impl_class_name }}: Disposable, AutoCloseable, {{ interface_name }
             throw InternalException("uniffiCloneHandle() called on NoHandle object");
         }
         return uniffiRustCall() { status ->
-            UniffiLib.{{ obj.ffi_object_clone().name() }}(handle, status)
+            try {
+                UniffiLib.{{ obj.ffi_object_clone().name() }}(handle, status)
+            } finally {
+                uniffiReachabilityFence = !uniffiReachabilityFence
+            }
         }
     }
 

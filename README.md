@@ -86,8 +86,11 @@ This project is governed by Mozilla's [Community Participation Guidelines](./COD
 ## MoQ upstream audit
 
 Checked [mozilla/uniffi-rs](https://github.com/mozilla/uniffi-rs) through
-[`ef9625b68`](https://github.com/mozilla/uniffi-rs/commit/ef9625b68dd51207f55f024a27649e58edb52b09)
-on 2026-10-31; its public GitHub advisory list was empty.
+[`584e99cf`](https://github.com/mozilla/uniffi-rs/commit/584e99cffb10f9c2a40b61f4b50ef3ee97dba2ff)
+on 2026-12-14. For [GHSA-mrxp-mvfr-53r7](https://github.com/mozilla/uniffi-rs/security/advisories/GHSA-mrxp-mvfr-53r7),
+the Kotlin JNA template uses [Mozilla's volatile fence](https://github.com/mozilla/uniffi-rs/commit/482095c1ba1b76a1393b582e0589e2fdc9c64b14)
+on all targets because MoQ shares generated code between the JVM and Android
+back to API 26. The private field keeps the wrapper reachable during cloning.
 The MoQ 0.32 branch carries the destroyed-object argument fix and
 [`f903c36c`](https://github.com/mozilla/uniffi-rs/commit/f903c36c09fd396560e4dc28763a97a5c552e1c3)'s
 running-event-loop preference, preserving the 0.32 setter name.
